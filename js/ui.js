@@ -1,4 +1,4 @@
-/* 页面：首页 → 12 题 → 学生证 → 分享图 / 十六型 */
+/* 页面：首页 → 校区 → 16 题 → 学生证 → 分享图 / 十六型 */
 (function () {
   const H = window.HFI, app = document.getElementById('app'), over = document.getElementById('over'), KEY = 'hfibti';
   const COLOR = { 主席团: '#ee7360', 自习室: '#7fa9ee', 奶茶局: '#f6b93b', 床帘党: '#63bd9b', 隐藏款: '#c3a2ea' }, IDS = Object.keys(BY).filter((x) => x !== 'JTJT');
@@ -21,24 +21,31 @@
       <div class="photo" aria-hidden="true">${rows.map((r) => `<div class="rowp">${r.map((id) => `<div>${H.person(id, (n + (n++ >> 2)) % 2 ? 'm' : 'f')}</div>`).join('')}</div>`).join('')}</div>
       <div class="floor"><div class="pick"><button class="btn" data-s="f">女生开测</button><button class="btn" data-s="m">男生开测</button></div>
       <div class="more"><button class="txt" id="all">看全部 16 型</button>${save.r ? '<button class="txt" id="mine">我的结果</button>' : ''}</div></div></div>`);
-    app.querySelectorAll('[data-s]').forEach((b) => (b.onclick = () => { sex = save.sex = b.dataset.s; keep(); quiz(); }));
+    app.querySelectorAll('[data-s]').forEach((b) => (b.onclick = () => { sex = save.sex = b.dataset.s; keep(); campus(); }));
     $('#all').onclick = () => gallery(home); if (save.r) $('#mine').onclick = () => result(save.r);
   }
 
-  /* ── 12 题 ── */
-  function quiz() {
-    const order = QUESTIONS.map(() => shuffle([0, 1, 2, 3])), picks = []; let i = 0, camel = false;
-    const at = Math.random() < 0.3 ? 2 + (Math.random() * 8 | 0) : -1; let seen = false;
+  /* ── 先问校区，题目才对得上 ── */
+  function campus() {
     url(friend);
+    show(`<div class="quiz"><div class="bar"><button class="back" aria-label="返回">${ARROW}</button></div><h2>你在哪个校区？</h2><div class="opts">${[['kc', '知识城'], ['sp', '石牌'], ['', '已经毕业了']].map(([k, t]) => `<button class="opt" data-at="${k}">${t}</button>`).join('')}</div></div>`);
+    $('.back').onclick = home; app.querySelectorAll('[data-at]').forEach((b) => (b.onclick = () => quiz(b.dataset.at)));
+  }
+
+  /* ── 16 题，每次从题库里重新抽 ── */
+  function quiz(at) {
+    const qs = deal(at, save.recent || []), order = qs.map(() => shuffle([0, 1, 2, 3])), picks = [];
+    save.recent = [...(save.recent || []), ...qs].slice(-LENGTH * 3); keep(); 
+    let i = 0, camel = false; const when = Math.random() < 0.3 ? 2 + (Math.random() * 12 | 0) : -1; let seen = false;
     const ask = () => {
-      const q = QUESTIONS[i], walk = i === at && !seen;
-      show(`<div class="quiz ${walk ? 'camelroom' : ''}"><div class="bar"><button class="back" aria-label="上一题">${ARROW}</button><div class="track" role="progressbar" aria-label="进度" aria-valuemin="0" aria-valuemax="12" aria-valuenow="${i}"><i style="width:${i / 12 * 100}%"></i></div></div>
+      const q = BANK[qs[i]], walk = i === when && !seen;
+      show(`<div class="quiz ${walk ? 'camelroom' : ''}"><div class="bar"><button class="back" aria-label="上一题">${ARROW}</button><div class="track" role="progressbar" aria-label="进度" aria-valuemin="0" aria-valuemax="${LENGTH}" aria-valuenow="${i}"><i style="width:${i / LENGTH * 100}%"></i></div></div>
         <h2>${q.q}</h2><div class="opts">${order[i].map((o) => `<button class="opt ${picks[i] === o ? 'on' : ''}" data-o="${o}">${q.o[o].t}</button>`).join('')}</div>${walk ? `<button class="camel" aria-label="一只骆驼">${H.camel()}</button>` : ''}</div>`);
-      requestAnimationFrame(() => { const t = $('.track i'); if (t) t.style.width = (i + 1) / 12 * 100 + '%'; });
-      $('.back').onclick = () => (i ? (i--, ask()) : home());
+      requestAnimationFrame(() => { const t = $('.track i'); if (t) t.style.width = (i + 1) / LENGTH * 100 + '%'; });
+      $('.back').onclick = () => (i ? (i--, ask()) : campus());
       let done = false;
       app.querySelectorAll('.opt').forEach((b) => (b.onclick = () => { if (done) return; done = true; app.querySelectorAll('.opt').forEach((x) => x.classList.toggle('on', x === b)); picks[i] = +b.dataset.o; if (walk) seen = true;
-        setTimeout(() => { if (++i < 12) return ask(); const r = score(picks); save.r = { id: r.id, bars: r.bars, camel }; keep(); result(save.r, true); }, 170); }));
+        setTimeout(() => { if (++i < LENGTH) return ask(); const r = score(qs, picks); save.r = { id: r.id, bars: r.bars, camel }; keep(); result(save.r, true); }, 170); }));
       if (walk) $('.camel').onclick = (e) => { camel = true; e.currentTarget.classList.add('got'); toast('骆驼进教室了，Extra Credit +20'); };
     };
     ask();

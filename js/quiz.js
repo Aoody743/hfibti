@@ -1,83 +1,23 @@
-/* 《HFI 人格测试》的题目和结果。
+/* HFIBTI 的计分、人格和关系。题目在 js/bank.js。
    四条轴，每条两边：卷/躺（多用力）、早/赶（什么时候做）、群/独（和谁一起）、稳/浪（敢不敢冒险）。
    每题四个选项 = 两条轴的 2×2，所以每个选项同时算两分。
-   卷躺、群独各出现 7 次，早赶、稳浪各 5 次：都是单数，永远不会打平。 */
+   每次抽 16 题：卷躺、群独各出现 9 次，早赶、稳浪各 7 次。都是单数，永远不会打平。 */
+if (typeof module !== 'undefined') globalThis.BANK = require('./bank.js');
 const AXES = [['卷', '躺'], ['早', '赶'], ['群', '独'], ['稳', '浪']];
-const Q = (q, o) => ({ q, o: Object.entries(o).map(([k, t]) => ({ k: [...k], t })) });
-const QUESTIONS = [
-  Q('明天考 Sum，今晚你在干嘛？', {
-    卷群: '拉一桌人互相提问，你专门问最难的',
-    卷独: '找个没人的角落，笔记过第四遍',
-    躺群: '加入复习局，主要负责点奶茶',
-    躺独: '床帘一拉。会的都会了，不会的也来不及了',
-  }),
-  Q('两周后要交的 Essay，你最后是怎么写完的？', {
-    卷早: '第三天就写完了，后面十一天都在改',
-    卷赶: '查了十三天资料，最后一晚写出全班最长的一篇',
-    躺早: '第一天写到刚好达标，交了，再也没打开过',
-    躺赶: '23:58 开始上传，23:59 Turnitin 还在转圈',
-  }),
-  Q('老师说：“Group Project，自己找组员。”', {
-    群稳: '看一眼固定队友，对方已经在建群了',
-    群浪: '跟完全不熟的人一组，万一很好玩呢',
-    独稳: '举手问：“可以一个人一组吗？”',
-    独浪: '自己先报了最难的题目，组员随缘',
-  }),
-  Q('选课表发下来了。', {
-    卷稳: '把每门课的 Syllabus 都看完，排出最优解',
-    卷浪: '能选的 AP 全选上。睡觉又不算学分',
-    躺稳: '选给分最友善的，再找三个学长学姐确认',
-    躺浪: '哪个名字好听选哪个，开学才知道要写论文',
-  }),
-  Q('周日晚上要返校。', {
-    早群: '下午就到了，挨个宿舍问谁带了吃的',
-    早独: '提前到，铺好床，享受没有人的宿舍',
-    赶群: '在群里问：“还有谁在路上？一起迟到”',
-    赶独: '在车上写完周末作业，晚自习前最后一秒进教室',
-  }),
-  Q('社团开放日，到处都是摊位。', {
-    卷群: '报了九个，已经在打听怎么当社长',
-    卷独: '只报一个，当晚写好了全年计划',
-    躺群: '朋友报什么你报什么，反正一起玩',
-    躺独: '拿了一张贴纸，回去睡觉了',
-  }),
-  Q('今天吃什么？', {
-    群稳: '固定饭搭子，固定那家，固定那桌',
-    群浪: '喊上六个人去试新店，踩雷也要一起踩',
-    独稳: '一个人，老样子，老板看到你就开始打包',
-    独浪: '一个人点了最奇怪的那个口味，并且吃完了',
-  }),
-  Q('放假了，作业有一大堆。', {
-    卷早: '第一周全写完，然后开始背下学期的单词',
-    卷赶: '最后三天每天写十六个小时，居然写得很好',
-    躺早: '第一天赶紧写完，为了剩下每天都能躺',
-    躺赶: '返校前一晚，在群里问：“我们有作业？”',
-  }),
-  Q('Sum 考砸了。', {
-    卷稳: '马上算出后面每次要考几分才能拉回来',
-    卷浪: '不服。当晚报名了一个更难的竞赛',
-    躺稳: '算了一下，不影响等级。睡觉',
-    躺浪: '什么 Sum？走，出去玩',
-  }),
-  Q('大群里 @所有人：今天截止。', {
-    早群: '秒回“收到”，还去提醒了三个没看的人',
-    早独: '上周就交了，但没告诉任何人',
-    赶群: '在小群里问：“大群说了什么？”',
-    赶独: '三天后翻到了。原来那天是截止日',
-  }),
-  Q('明天早上八点考试。', {
-    早稳: '提前半小时到，带了三支笔和备用计算器',
-    早浪: '起得很早，觉得时间很多，先去排队买早餐',
-    赶稳: '踩点到。但路线掐过表，一秒都不会差',
-    赶浪: '闹钟响了五次，跑到一半发现穿的是睡衣',
-  }),
-  Q('凌晨一点，你还没睡。', {
-    卷群: '和组员开着语音赶 Project，没人说话，但很安心',
-    卷独: '台灯调到最暗。再写一页，就一页',
-    躺群: '和室友从八卦聊到了人生的意义',
-    躺独: '刷到一个劝你早睡的视频，点了赞，继续刷',
-  }),
-];
+const QUOTA = { 卷躺群独: 4, 卷躺早赶: 3, 卷躺稳浪: 2, 早赶群独: 2, 群独稳浪: 3, 早赶稳浪: 2 }, LENGTH = 16;
+
+/* 抽题。at 是校区（'' = 都可以，给毕业生）；recent 是最近几次抽过的题号，能不重复就不重复 */
+function deal(at = '', recent = [], rnd = Math.random) {
+  const mix = (l) => { for (let i = l.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  const out = [];
+  for (const [axis, n] of Object.entries(QUOTA)) {
+    const pool = mix(BANK.map((_, i) => i).filter((i) => BANK[i].axis === axis && (!at || !BANK[i].at || BANK[i].at === at)));
+    /* 越久没出现的越先抽；两个校区的同一道题不会一起出现 */
+    pool.sort((x, y) => recent.lastIndexOf(x) - recent.lastIndexOf(y));
+    for (const i of pool) { if (out.filter((x) => BANK[x].axis === axis).length === n) break; if (!out.some((x) => BANK[x].at && BANK[i].at && BANK[x].at !== BANK[i].at)) out.push(i); }
+  }
+  return mix(out);
+}
 
 /* n 名字 / s 一句话 / d 描述 / p 在 Group Project 里 */
 const T = (n, s, d, p) => ({ n, s, d, p });
@@ -99,7 +39,7 @@ const TYPES = {
   躺赶独稳: T('床帘隐士', '帘子一拉，与世无争。', '你的床上有台灯、桌板、充电宝和零食，可以独立生存七天。不是不社交，是今天的份用完了。', '两天没回消息。大家以为你退组了，其实你在睡觉。'),
   躺赶独浪: T('薛定谔的同学', '点名之前，没人确定你在不在。', '你可能在教室，可能在小卖部，也可能根本没醒。但每到关键时刻，你总能以奇怪的方式过关。', '名字在封面上。至于别的，是个谜。'),
 };
-/* 隐藏款：七道卷/躺题，按出现顺序一题卷、一题躺，全程交替 */
+/* 隐藏款：九道卷/躺题，按出现顺序一题卷、一题躺地交替，最多乱一次 */
 const HIDDEN = T('仰卧起坐大师', '卷一下，躺一下，卷一下，躺一下。', '传说中的那种人原来真的存在。你不是在卷和躺之间犹豫，你是在做运动。', '周一写了十页，周二删了十页。核心力量全组最强。');
 
 /* 字母代号，像 MBTI 一样用：卷赶群浪 = JGQL。隐藏款是 JTJT */
@@ -129,12 +69,12 @@ const relation = (a, b) => (a === 'JTJT' && b === 'JTJT' ? ['健身搭子', '一
 const flip = (c, ix) => [...c].map((x, i) => (ix.includes(i) ? AXES[i].find((y) => y !== x) : x)).join('');
 const mate = (c) => flip(c, [2, 3]), rival = (c) => flip(c, [0, 1]);
 
-/* picks[i] = 第 i 题选了第几个选项 */
-function score(picks) {
+/* qs 是抽到的题号，picks[i] 是第 i 题选了第几个选项 */
+function score(qs, picks) {
   const n = AXES.map(() => [0, 0]), sit = [];
-  picks.forEach((p, i) => QUESTIONS[i].o[p].k.forEach((x) => { const a = AXES.findIndex((y) => y.includes(x)); n[a][AXES[a].indexOf(x)]++; if (a === 0) sit.push(x); }));
+  picks.forEach((p, i) => BANK[qs[i]].o[p].k.forEach((x) => { const a = AXES.findIndex((y) => y.includes(x)); n[a][AXES[a].indexOf(x)]++; if (a === 0) sit.push(x); }));
   const code = n.map(([l, r], a) => AXES[a][l > r ? 0 : 1]).join('');
-  const hidden = sit.every((x, i) => !i || x !== sit[i - 1]);
-  return { code, id: hidden ? 'JTJT' : letters(code), hidden, bars: n.map(([l, r]) => Math.round(l / (l + r) * 100)), };
+  const hidden = sit.filter((x, i) => i && x === sit[i - 1]).length <= 1;
+  return { code, id: hidden ? 'JTJT' : letters(code), hidden, bars: n.map(([l, r]) => Math.round(l / (l + r) * 100)) };
 }
-if (typeof module !== 'undefined') module.exports = { BY, FAMILY, family, letters, relation, RELATION, AXES, QUESTIONS, TYPES, HIDDEN, score, mate, rival };
+if (typeof module !== 'undefined') module.exports = { BY, FAMILY, family, letters, relation, RELATION, AXES, QUOTA, LENGTH, deal, TYPES, HIDDEN, score, mate, rival };
