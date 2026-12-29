@@ -8,6 +8,7 @@ BANK.forEach((q) => { const all = q.q + q.o.map((o) => o.t).join('');
   if (!(q.axis in QUOTA)) bad.push(`轴写错了：${q.q}`); if (q.o.length !== 4 || q.o.some((o) => !o.t)) bad.push(`不是四个选项：${q.q}`);
   q.o.forEach((o) => { if (o.t.length > 30) bad.push(`太长：${o.t}`); });
   if (q.at !== 'sp' && only.sp.test(all)) bad.push(`石牌才有的东西，没标校区：${q.q}`); if (q.at === 'sp' && /静音间|食堂早餐/.test(all)) bad.push(`知识城的东西标成了石牌：${q.q}`);
+  if (q.at !== 'kc' && /宿舍|室友|床帘|熄灯|宿管|返校|叠被/.test(all)) bad.push(`石牌很多人走读，不能写宿舍：${q.q}`);
   if (q.at === '' && /图书馆|食堂/.test(all)) bad.push(`知识城才有的东西，没标校区：${q.q}`); if (/早读|电梯|军训/.test(all)) bad.push(`HFI 没有：${q.q}`); });
 const count = (at) => Object.keys(QUOTA).map((a) => BANK.filter((q) => q.axis === a && (!at || !q.at || q.at === at)).length);
 console.log(`题库 ${BANK.length} 题；知识城可用 ${count('kc').reduce((a, b) => a + b)}，石牌可用 ${count('sp').reduce((a, b) => a + b)}`);
