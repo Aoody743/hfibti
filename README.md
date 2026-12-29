@@ -1,8 +1,8 @@
-# HFIBTI
+# HBTI
 
 HFI 人格测试：16 道题，16 种 HFI 人。题目每次从题库里随机抽，知识城和石牌的题不一样。
 
-**[开始测](https://aoody743.github.io/hfibti/)**
+**[开始测](https://hbti.hfi.one/)**
 
 四条轴，和 MBTI 一样拼成四个字母：
 
@@ -21,4 +21,4 @@ HFI 人格测试：16 道题，16 种 HFI 人。题目每次从题库里随机�
 
 题目在 `js/bank.js`，照着写一行就能加新题；人格和关系在 `js/quiz.js`，人物画在 `js/art.js`。改完运行 `node test/check.js`，推到 `main` 以后网站会自动更新。
 
-另一个游戏：[HFI重开模拟器](https://aoody743.github.io/hfi-restart/)
+另一个游戏：[HFI重开模拟器](https://restart.hfi.one/)

@@ -71,6 +71,8 @@ body[data-fam] { background: var(--fam); }
 .vs { display: grid; grid-template-columns: 74px 1fr 74px; align-items: end; text-align: center; border-bottom: 3px solid var(--ink); } .vs p { padding-bottom: 14px; font-size: 24px; font-weight: 900; line-height: 1.3; } .vs + p { margin-top: 10px; text-align: center; }
 .acts { display: grid; gap: 12px; } .acts .more { display: flex; justify-content: space-between; }
 
+.games { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .games a { min-height: 48px; display: grid; place-items: center; text-align: center; border-radius: 12px; background: #e9eef5; color: var(--ink); font-size: 15px; font-weight: 700; text-decoration: none; line-height: 1.3; }
+
 /* 十六型 */
 .all { background: #fff; flex: 1; padding-bottom: 30px; } .all .bar { padding: 14px 20px; } .all .bar h1 { font-size: 22px; font-weight: 800; }
 .all section { background: var(--fam); padding: 16px 14px 0; border-bottom: 3px solid var(--ink); } .all h2 { font-size: 20px; font-weight: 900; padding-left: 6px; }
